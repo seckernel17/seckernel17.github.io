@@ -11,7 +11,7 @@
 .intro-summary{align-self:end;padding-bottom:.15rem}
 .intro-text{margin:0;max-width:45ch;color:#bdc6c2;line-height:1.65}
 .intro-summary .actions{margin-top:1.45rem}
-.qual-rail{display:grid;grid-template-columns:.67fr 1fr 1fr 1.13fr;border-block:1px solid var(--line);margin-top:clamp(2rem,4.4vw,4.5rem)}
+.qual-rail{display:grid;grid-template-columns:minmax(8rem,.64fr) 1fr .85fr 1.15fr 1fr;border-block:1px solid var(--line);margin-top:clamp(2rem,4.4vw,4.5rem)}
 .rail-intro,.rail-item{min-width:0;padding:1.42rem clamp(.7rem,1.6vw,1.65rem)}
 .rail-intro{align-self:center;padding-left:0}
 .rail-intro h2{color:var(--muted);letter-spacing:.07em}
@@ -46,14 +46,17 @@
   .intro-grid{gap:2rem;grid-template-columns:1fr 1fr}
   .intro-copy h1{font-size:clamp(3.55rem,7.6vw,5.5rem)}
   .rail-intro,.rail-item{padding-inline:.75rem}.rail-intro{padding-left:0}
+  .qual-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rail-intro{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid var(--line)}
+  .rail-item:nth-child(even){border-left:0}
+}
+@media(min-width:541px) and (max-width:960px){
+  .rail-item:nth-child(n+4){border-top:1px solid var(--line)}
 }
 @media(max-width:760px){
   .intro-grid,.folio-section-head,.practice,.folio-outro{grid-template-columns:1fr}
   .intro-grid{gap:1.35rem}.intro-copy h1{font-size:clamp(3.35rem,12.8vw,5.55rem);margin:1rem 0}
   .intro-copy h1 span{display:inline}.intro-copy{max-width:37rem}
-  .qual-rail{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .rail-intro{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid var(--line)}
-  .rail-item:nth-child(2){border-left:0}
   .folio-section-head,.practice,.folio-outro{gap:1rem}
   .practice h2{max-width:none}
   .folio-outro>a{justify-self:start}
