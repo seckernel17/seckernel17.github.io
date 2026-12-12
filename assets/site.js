@@ -101,10 +101,13 @@
   });
   const progress = document.querySelector('.progress-bar');
   if (progress) {
+    progress.style.width = '100%';
+    progress.style.transformOrigin = 'left';
     let frame = false;
     const update = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      progress.style.width = `${max > 0 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 0}%`;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progress.style.transform = `scaleX(${ratio})`;
       frame = false;
     };
     const schedule = () => { if (!frame) { frame = true; requestAnimationFrame(update); } };
@@ -117,10 +120,58 @@
   // Motion is an enhancement: content is never hidden while awaiting JavaScript.
   // Links and scrolling stay native, including new tabs, history and file:// use.
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Only react to a precise pointer on the surface itself. No scroll or sensor tracking.
+  const depth = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  document.querySelectorAll('.intro-grid, .work-card, .rail-item').forEach(surface => {
+    const artwork = surface.classList.contains('intro-grid');
+    let frame = 0, x = 0, y = 0;
+    const draw = () => {
+      frame = 0;
+      const rect = surface.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const u = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
+      const v = Math.max(0, Math.min(1, (y - rect.top) / rect.height));
+      const strength = artwork ? 4 : 1.15;
+      surface.style.setProperty('--pitch', ((1 - 2 * v) * strength).toFixed(2) + 'deg');
+      surface.style.setProperty('--yaw', ((2 * u - 1) * strength).toFixed(2) + 'deg');
+      if (!artwork) {
+        surface.style.setProperty('--light-x', Math.round(u * 100) + '%');
+        surface.style.setProperty('--light-y', Math.round(v * 100) + '%');
+      }
+    };
+    const point = event => {
+      if (event.pointerType === 'touch' || !depth.matches) return;
+      x = event.clientX; y = event.clientY;
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+    const reset = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      surface.style.removeProperty('--pitch');
+      surface.style.removeProperty('--yaw');
+    };
+    const sync = () => {
+      reset();
+      if (depth.matches) {
+        surface.addEventListener('pointermove', point, { passive: true });
+        surface.addEventListener('pointerleave', reset);
+        surface.addEventListener('pointercancel', reset);
+      } else {
+        surface.removeEventListener('pointermove', point);
+        surface.removeEventListener('pointerleave', reset);
+        surface.removeEventListener('pointercancel', reset);
+      }
+    };
+    depth.addEventListener?.('change', sync);
+    window.addEventListener('pagehide', reset);
+    sync();
+  });
+
   if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'function') {
     const selector = [
       'main h2', 'main h3', 'main p', 'main .actions',
-      '.work-card', '.qualification-card', '.credential', '.timeline > li',
+      '.work-card', '.qualification-card', '.credential', '.timeline > li', '.case-row', '.rail-item',
       '.personal-photo', '.personal-humour', '.email-card',
       '.article-figure', '.code-block'
     ].join(', ');
@@ -136,15 +187,15 @@
       const compact = viewportWidth <= 720;
       const heading = element.tagName === 'H2' || element.tagName === 'H3';
       const paragraph = element.tagName === 'P';
-      const distance = compact ? 12 : 28;
+      const distance = compact ? 8 : 18;
       let x = 0;
       // Keep lateral movement inside the viewport, including at narrow widths.
       if (heading) x = -Math.min(distance, Math.max(0, bounds.left - 8));
       else if (paragraph) x = Math.min(distance, Math.max(0, viewportWidth - bounds.right - 8));
-      const y = heading || paragraph ? (compact ? 6 : 10) : (compact ? 14 : 24);
+      const y = heading || paragraph ? (compact ? 5 : 8) : (compact ? 10 : 16);
       return {
-        transform: `translate3d(${x}px, ${y}px, 0)`,
-        duration: compact ? 560 : heading ? 760 : 700
+        translate: `${x}px ${y}px`,
+        duration: compact ? 420 : heading ? 560 : 500
       };
     };
     const stopMotion = () => {
@@ -165,14 +216,14 @@
           observer.unobserve(element);
           seen.add(element);
           // Deep links, restored scroll positions and focused controls stay still.
-          if (reducedMotion.matches || document.hidden || entry.boundingClientRect.top < 96 || element.contains(document.activeElement)) continue;
+          if (reducedMotion.matches || document.hidden || entry.boundingClientRect.top < Math.max(96, window.innerHeight * .72) || element.contains(document.activeElement)) continue;
           const motion = entrance(element, entry.boundingClientRect);
           const animation = element.animate([
-            { opacity: 0, transform: motion.transform },
-            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            { opacity: .3, translate: motion.translate },
+            { opacity: 1, translate: '0px 0px' }
           ], {
             duration: motion.duration,
-            delay: 60 + Math.min(sequence++, 3) * 60,
+            delay: Math.min(sequence++, 3) * 35,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             // Apply the first frame during the short stagger, then release all styles.
             fill: 'backwards'
@@ -180,7 +231,7 @@
           active.set(element, animation);
           animation.onfinish = animation.oncancel = () => active.delete(element);
         }
-      }, { threshold: 0, rootMargin: '0px 0px 16px 0px' });
+      }, { threshold: 0, rootMargin: '0px 0px 32px 0px' });
       for (const element of targets) {
         if (seen.has(element)) continue;
         if (element.getBoundingClientRect().top < window.innerHeight) seen.add(element);

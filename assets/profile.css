@@ -1,5 +1,5 @@
 /* Profile, qualifications and selected work. */
-.profile-home{background-image:radial-gradient(ellipse at 76% 3%,#90bc9a12,transparent 50%),radial-gradient(ellipse at 2% 18%,#80aab40b,transparent 46%);background-size:100% 57rem,100% 48rem}
+.profile-home{background-image:radial-gradient(ellipse at 78% 12%,#7bc99c19,transparent 49%),radial-gradient(ellipse at 7% 31%,#6abfcd0d,transparent 45%);background-size:100% 55rem,100% 50rem}
 .opening{padding-top:clamp(2.75rem,5.4vw,5.9rem)}
 .intro-grid{display:grid;grid-template-columns:minmax(0,1.19fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,6.2vw,6.5rem)}
 .folio-label,.rail-type,.case-no,.case-title small,.rail-intro h2{font:500 .72rem/1.45 "SFMono-Regular",Consolas,monospace;letter-spacing:.095em;text-transform:uppercase}
@@ -76,5 +76,31 @@
 @media(max-width:440px){
   .intro-summary .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem}
 }
-@media(prefers-reduced-motion:no-preference){.case-row>svg{transition:transform .16s}.case-row:hover>svg{transform:translateX(3px)}}
+/* The illustration uses the gap above the summary, never the text layer. */
+@media screen and (min-width:761px){
+  .intro-summary{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+  .intro-summary::before{
+    content:"";flex:1 0 0;min-height:clamp(3.75rem,6.6vw,7.5rem);max-height:10.5rem;
+    margin-bottom:clamp(.6rem,1vw,1.1rem);background:url("./signal.svg") center/100% 100% no-repeat;
+    pointer-events:none;transform-origin:50% 65%
+  }
+}
+@media screen and (max-width:540px){
+  .intro-copy h1{position:relative}
+  .intro-copy h1::after{
+    content:"";position:absolute;inset:.04em 0 auto max(2.2em,40%);height:.94em;
+    background:url("./signal.svg") center/100% 100% no-repeat;opacity:.85;pointer-events:none
+  }
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .intro-summary::before{
+    transform:perspective(850px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
+    transition:transform .65s cubic-bezier(.22,1,.36,1)
+  }
+  .case-row>svg,.rail-sub svg{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+  .case-row:hover>svg{transform:translateX(4px)}
+  .rail-item:hover .rail-sub svg{transform:translate(1px,-1px)}
+  .intro-summary .button.primary:hover svg{transform:translateY(2px)}
+}
+@media print{.profile-home{background:none}}
 @media print{.intro-text{color:var(--ink)}.folio-outro,.qual-rail,.rail-item{break-inside:avoid}.opening,.folio-section,.folio-outro{padding-block:1rem}.intro-grid,.folio-section-head,.practice,.folio-outro{display:block}.intro-copy h1{font-size:40pt}.folio-outro>.button{display:none}.qual-rail{margin-top:1rem}.folio-section h2,.folio-outro h2{font-size:24pt}.case-row{break-inside:avoid}}
