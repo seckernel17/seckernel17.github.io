@@ -1,7 +1,7 @@
 /* A single camera track, three chapters. All reading order is native HTML. */
 .profile-home {
   --field: #080f12;
-  --stage-width: min(54vw, 51rem, max(20rem, (100svh - 7rem) * 1.09));
+  --stage-width: min(53vw, 48rem, max(20rem, (100svh - 7rem) * 1.09));
   --stage-height: calc(var(--stage-width) * .911);
   --hero-height: max(clamp(37.5rem, 86svh - 5.25rem, 50rem), min(46vw, 47rem));
   --inset: max(var(--gutter), (100vw - var(--max)) / 2);
@@ -68,6 +68,31 @@
   .journey.is-live .visual-track {position:absolute;inset:0 var(--inset) 0 auto;right:calc(var(--inset) - min(3.7vw,3.6rem));width:var(--stage-width);align-self:auto;z-index:1}
   .journey.is-live .visual-stage {position:sticky;top:max(5.32rem,calc(4.5rem + (min(var(--hero-height), 100svh - 6rem) - var(--stage-height)) / 2))}
   .journey.is-live .art-plate {display:none}
+  /* Keep the scroll path and controls clear as the globe changes shape. */
+  .journey.is-live .lead-stage{min-height:clamp(36rem,71svh,46rem)}
+  .journey.is-live .qual-rail{
+    width:min(100% - var(--gutter)*2,var(--max));margin-inline:auto;
+    z-index:auto;background:none;border:0;backdrop-filter:none
+  }
+  .journey.is-live .rail-inner{
+    position:relative;z-index:2;grid-template-columns:repeat(2,minmax(0,1fr));
+    margin:0;width:48%;border-block:1px solid var(--line)
+  }
+  .journey.is-live .rail-intro{
+    display:flex;align-items:center;justify-content:space-between;
+    grid-column:1/-1;border-bottom:1px solid var(--line);padding:.32rem 0
+  }
+  .journey.is-live .rail-intro a{color:var(--accent)}
+  .journey.is-live .rail-item{padding:1.32rem clamp(.8rem,1.55vw,1.65rem);gap:.52rem}
+  .journey.is-live .rail-item:nth-child(even){border-left:0;padding-left:0}
+  .journey.is-live .rail-item:nth-child(odd){padding-right:.4rem}
+  .journey.is-live .rail-item:nth-child(n+4){border-top:1px solid var(--line)}
+  .journey.is-live .rail-item strong{font-size:clamp(1.05rem,1.47vw,1.28rem)}
+  .journey.is-live .work-stage{padding-top:clamp(4.5rem,7vw,7.5rem)}
+  .journey.is-live .practice{
+    border-top:0;
+    background:linear-gradient(to right,var(--line) 0%,var(--line) 48%,transparent 48%) no-repeat left top / 100% 1px
+  }
   .journey.is-live .chapter-text {z-index:2}
   .journey.is-live .intro-copy,.journey.is-live .intro-summary{z-index:2;pointer-events:none}
   .journey.is-live :is(.intro-copy,.intro-summary)>*{pointer-events:auto}
