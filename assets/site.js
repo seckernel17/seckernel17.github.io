@@ -1,6 +1,16 @@
 (() => {
   'use strict';
   document.documentElement.classList.add('js');
+
+  // Keep the landing page independent. Load a single local scene on inner pages.
+  const sceneHost = document.querySelector('.page-heading > .container, main > .page-body:only-child');
+  if (sceneHost && document.currentScript && getComputedStyle(sceneHost).getPropertyValue('--chapter-art').trim() === '1') {
+    sceneHost.classList.add('scene-pending');
+    const sceneScript = document.createElement('script');
+    sceneScript.src = new URL('scenes.js', document.currentScript.src).href;
+    sceneScript.onerror = () => sceneHost.classList.remove('scene-pending');
+    document.head.append(sceneScript);
+  }
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.navigation');
   const closeMenu = () => {
